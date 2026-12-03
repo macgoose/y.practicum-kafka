@@ -1,0 +1,115 @@
+{
+  "uid": "lab5-kafka-connect",
+  "title": "Kafka Connect — Debezium",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "15s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Доступность экспортера",
+      "description": "1 — Prometheus успешно получил метрики, 0 — опрос завершился ошибкой.",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 9 },
+      "datasource": { "type": "prometheus", "uid": "lab5-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"kafka-connect\"}",
+          "legendFormat": "{{instance}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "max": 1,
+          "decimals": 0,
+          "custom": { "lineInterpolation": "stepAfter" }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Состояние задач postgres-cdc",
+      "description": "В рабочем состоянии запущена одна задача, упавших и приостановленных задач нет.",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 9 },
+      "datasource": { "type": "prometheus", "uid": "lab5-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kafka_connect_connect_worker_metrics_connector_running_task_count{job=\"kafka-connect\", connector=\"postgres-cdc\"}",
+          "legendFormat": "Работают",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "kafka_connect_connect_worker_metrics_connector_failed_task_count{job=\"kafka-connect\", connector=\"postgres-cdc\"}",
+          "legendFormat": "Упали",
+          "range": true
+        },
+        {
+          "refId": "C",
+          "expr": "kafka_connect_connect_worker_metrics_connector_paused_task_count{job=\"kafka-connect\", connector=\"postgres-cdc\"}",
+          "legendFormat": "На паузе",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "decimals": 0,
+          "custom": { "lineInterpolation": "stepAfter" }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Записано в Kafka, всего",
+      "description": "Количество записей, отправленных в Kafka с момента запуска задачи.",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 9, "w": 12, "h": 9 },
+      "datasource": { "type": "prometheus", "uid": "lab5-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kafka_connect_source_task_metrics_source_record_write{job=\"kafka-connect\", connector=\"postgres-cdc\"}",
+          "legendFormat": "Задача {{task}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "decimals": 0,
+          "unit": "suffix: записей",
+          "custom": { "lineInterpolation": "stepAfter" }
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Скорость записи в Kafka",
+      "description": "Среднее число записей в секунду по данным Kafka Connect.",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 9, "w": 12, "h": 9 },
+      "datasource": { "type": "prometheus", "uid": "lab5-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kafka_connect_source_task_metrics_source_record_write_rate{job=\"kafka-connect\", connector=\"postgres-cdc\"}",
+          "legendFormat": "Задача {{task}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "suffix: записей/с"
+        }
+      }
+    }
+  ]
+}

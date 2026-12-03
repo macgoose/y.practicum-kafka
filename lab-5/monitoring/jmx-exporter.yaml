@@ -1,0 +1,2 @@
+includeObjectNames:
+  - "kafka.connect:*"
