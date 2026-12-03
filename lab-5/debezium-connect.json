@@ -1,0 +1,20 @@
+{
+  "name": "postgres-cdc",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "tasks.max": "1",
+    "database.hostname": "postgres",
+    "database.port": "5432",
+    "database.user": "postgres",
+    "database.password": "local_dev_password",
+    "database.dbname": "appdb",
+    "plugin.name": "pgoutput",
+    "slot.name": "practice5_cdc",
+    "publication.name": "practice5_publication",
+    "publication.autocreate.mode": "filtered",
+    "table.include.list": "public\\.users,public\\.orders",
+    "topic.prefix": "appdb_cdc",
+    "snapshot.mode": "initial"
+  }
+}
+

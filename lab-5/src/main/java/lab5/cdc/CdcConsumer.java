@@ -1,0 +1,46 @@
+package lab5.cdc;
+
+import java.time.Duration;
+import java.util.List;
+import java.util.Properties;
+import org.apache.kafka.clients.consumer.ConsumerConfig;
+import org.apache.kafka.clients.consumer.ConsumerRecords;
+import org.apache.kafka.clients.consumer.KafkaConsumer;
+import org.apache.kafka.common.serialization.StringDeserializer;
+
+public class CdcConsumer {
+    public static void main(String[] args) {
+        System.out.println("Start consuming");
+        Properties config = new Properties();
+        config.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG,
+                System.getenv().getOrDefault("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092"));
+        config.put(ConsumerConfig.GROUP_ID_CONFIG,
+                System.getenv().getOrDefault("KAFKA_GROUP_ID", "practice5-cdc-reader"));
+        config.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
+        config.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
+        config.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
+        config.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false);
+
+        try (KafkaConsumer<String, String> consumer = new KafkaConsumer<>(config)) {
+            consumer.subscribe(List.of("appdb_cdc.public.users", "appdb_cdc.public.orders"));
+
+            int recordCount = 0;
+            while (true) {
+                ConsumerRecords<String, String> records = consumer.poll(Duration.ofSeconds(10));
+                if (records.isEmpty()) {
+                    break;
+                }
+
+                records.forEach(record -> System.out.printf(
+                    "%s partition=%d offset=%d key=%s value=%s%n",
+                    record.topic(), record.partition(), record.offset(),
+                    record.key(), record.value()
+                ));
+                recordCount += records.count();
+            }
+            System.out.printf("Records %d%n", recordCount);
+        }
+
+        System.out.println("End consuming");
+    }
+}
