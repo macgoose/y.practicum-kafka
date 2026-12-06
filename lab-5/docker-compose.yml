@@ -32,7 +32,7 @@ services:
         - kafka_data:/var/lib/kafka/data
 
     connect:
-      image: quay.io/debezium/connect:3.4
+      build: .
       depends_on:
         - kafka
       ports:
@@ -41,15 +41,13 @@ services:
       environment:
         BOOTSTRAP_SERVERS: "kafka:29092"
         GROUP_ID: "practice5-connect"
-        CONFIG_STORAGE_TOPIC: "connect-configs"
-        OFFSET_STORAGE_TOPIC: "connect-offsets"
-        STATUS_STORAGE_TOPIC: "connect-status"
+        CONFIG_STORAGE_TOPIC: "practice5-connect-configs"
+        OFFSET_STORAGE_TOPIC: "practice5-connect-offsets"
+        STATUS_STORAGE_TOPIC: "practice5-connect-status"
         CONNECT_CONFIG_STORAGE_REPLICATION_FACTOR: "1"
         CONNECT_OFFSET_STORAGE_REPLICATION_FACTOR: "1"
         CONNECT_STATUS_STORAGE_REPLICATION_FACTOR: "1"
-        KAFKA_OPTS: "-javaagent:/opt/jmx-exporter/jmx_prometheus_javaagent-1.7.0.jar=9404:/opt/jmx-exporter/jmx-exporter.yaml"
-      volumes:
-        - "./monitoring:/opt/jmx-exporter:ro,Z"
+        KAFKA_OPTS: "-javaagent:/opt/jmx-exporter/jmx_prometheus_javaagent.jar=9404:/opt/jmx-exporter/jmx-exporter.yaml"
 
     prometheus:
       image: docker.io/prom/prometheus:v3.16.0
