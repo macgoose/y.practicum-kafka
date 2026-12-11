@@ -1,0 +1,88 @@
+name: acl-work
+
+x-kafka-environment: &kafka-environment
+  CLUSTER_ID: fNzkf2PwTCySCOmGg35pWQ
+  KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka-controller:29093
+  KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+  KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+  KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:SASL_SSL,INTERNAL:SASL_SSL,HOST:SASL_SSL
+  KAFKA_SASL_ENABLED_MECHANISMS: PLAIN
+  KAFKA_SASL_MECHANISM_CONTROLLER_PROTOCOL: PLAIN
+  KAFKA_SASL_MECHANISM_INTER_BROKER_PROTOCOL: PLAIN
+  KAFKA_OPTS: "-Djava.security.auth.login.config=/etc/kafka/kafka_server_jaas.conf"
+
+  KAFKA_SSL_KEYSTORE_LOCATION: /etc/kafka/tls/server.p12
+  KAFKA_SSL_KEYSTORE_TYPE: PKCS12
+  KAFKA_SSL_KEYSTORE_PASSWORD: acl-local-tls
+  KAFKA_SSL_KEY_PASSWORD: acl-local-tls
+  KAFKA_SSL_TRUSTSTORE_LOCATION: /etc/kafka/tls/truststore.p12
+  KAFKA_SSL_TRUSTSTORE_TYPE: PKCS12
+  KAFKA_SSL_TRUSTSTORE_PASSWORD: acl-local-tls
+  KAFKA_SSL_ENDPOINT_IDENTIFICATION_ALGORITHM: HTTPS
+
+  KAFKA_AUTHORIZER_CLASS_NAME: org.apache.kafka.metadata.authorizer.StandardAuthorizer
+  KAFKA_SUPER_USERS: User:controller_user;User:broker_user;User:admin
+  KAFKA_ALLOW_EVERYONE_IF_NO_ACL_FOUND: "false"
+  KAFKA_LOG_DIRS: /var/lib/kafka/data
+
+services:
+  kafka-controller:
+    image: docker.io/apache/kafka:4.1.1
+    environment:
+      <<: *kafka-environment
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: controller
+      KAFKA_LISTENERS: CONTROLLER://:29093
+    volumes:
+      - controller-data:/var/lib/kafka/data
+      - ./kafka_server_jaas.conf:/etc/kafka/kafka_server_jaas.conf:ro
+      - ./.tls/controller.p12:/etc/kafka/tls/server.p12:ro
+      - ./.tls/truststore.p12:/etc/kafka/tls/truststore.p12:ro
+
+  kafka:
+    image: docker.io/apache/kafka:4.1.1
+    depends_on:
+      - kafka-controller
+    ports:
+      - "127.0.0.1:19092:19092"
+    environment:
+      <<: *kafka-environment
+      KAFKA_NODE_ID: "2"
+      KAFKA_PROCESS_ROLES: broker
+      KAFKA_LISTENERS: INTERNAL://:29092,HOST://:19092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,HOST://localhost:19092
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+    volumes:
+      - broker-data:/var/lib/kafka/data
+      - ./kafka_server_jaas.conf:/etc/kafka/kafka_server_jaas.conf:ro
+      - ./.tls/broker.p12:/etc/kafka/tls/server.p12:ro
+      - ./.tls/truststore.p12:/etc/kafka/tls/truststore.p12:ro
+      - ./adminclient-configs.conf:/etc/kafka/acl-work/adminclient-configs.conf:ro
+      - ./userclient-configs.conf:/etc/kafka/acl-work/userclient-configs.conf:ro
+
+  ui:
+    image: ghcr.io/kafbat/kafka-ui:v1.4.2
+    depends_on:
+      - kafka
+    ports:
+      - "127.0.0.1:18080:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: acl-work
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+      KAFKA_CLUSTERS_0_PROPERTIES_SECURITY_PROTOCOL: SASL_SSL
+      KAFKA_CLUSTERS_0_PROPERTIES_SASL_MECHANISM: PLAIN
+      KAFKA_CLUSTERS_0_PROPERTIES_SASL_JAAS_CONFIG: >-
+        org.apache.kafka.common.security.plain.PlainLoginModule required
+        username="admin" password="admin-local";
+      KAFKA_CLUSTERS_0_PROPERTIES_SSL_TRUSTSTORE_TYPE: PKCS12
+      KAFKA_CLUSTERS_0_PROPERTIES_SSL_TRUSTSTORE_LOCATION: /etc/kafka/tls/truststore.p12
+      KAFKA_CLUSTERS_0_PROPERTIES_SSL_TRUSTSTORE_PASSWORD: acl-local-tls
+    volumes:
+      - ./.tls/truststore.p12:/etc/kafka/tls/truststore.p12:ro
+
+volumes:
+  controller-data:
+  broker-data:

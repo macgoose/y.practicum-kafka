@@ -9,7 +9,7 @@ Docker Compose запускает ZooKeeper, три брокера Kafka (`kafka
 ```text
 app × 2
   MessageProducer ────────────────> messages (3 партиции, 2 реплики)
-  MessageSingleConsumer <────────┘  группа single-group
+  MessageConsumer <────────┘  группа single-group
   MessageBatchConsumer  <────────┘  группа batch-group
 ```
 
@@ -24,7 +24,7 @@ app × 2
 | `Application.java` | Точка входа. Запускает продюсер и двух консьюмеров в трёх отдельных потоках. |
 | `Message.java` | Модель с полем `text`. Конструктор без аргументов создаёт текст с локальным временем процесса; конструктор с `@JsonCreator` восстанавливает объект из JSON. Lombok генерирует getter. |
 | `MessageProducer.java` | Создаёт сообщение примерно каждые 100 мс, сериализует его в JSON и асинхронно отправляет в `messages`. Ключ отсутствует, партицию выбирает Kafka-клиент. Callback выводит результат доставки. |
-| `MessageSingleConsumer.java` | Читает не больше одной записи за `poll()`, десериализует её в `Message` и выводит в лог. Использует автоматический коммит offsets. |
+| `MessageConsumer.java` | Читает не больше одной записи за `poll()`, десериализует её в `Message` и выводит в лог. Использует автоматический коммит offsets. |
 | `MessageBatchConsumer.java` | Читает до 10 записей за `poll()`, выводит их в цикле и один раз вызывает `commitSync()` после непустой пачки. |
 | `pom.xml` | Настраивает Java 17, Kafka Clients 3.9.0, JSON-библиотеки Confluent/Jackson, Lombok и консольные логи SLF4J. Maven Shade собирает зависимости и точку входа в `target/kafka-app.jar`. |
 | `Dockerfile` | Сначала собирает JAR в образе Maven с JDK 17, затем копирует его в образ с JRE 17 и запускает через `java -jar app.jar`. Тесты при сборке образа пропускаются. |
@@ -96,7 +96,7 @@ docker compose exec kafka1 kafka-topics --bootstrap-server kafka1:9092 --describ
 ```shell
 docker compose up -d --build --scale app=2 app
 docker compose ps
-docker compose logs -f app
+docker compose logs -ca.cnf app
 ```
 
 В Compose уже указано `deploy.replicas: 2`; `--scale app=2` явно задаёт то же количество при запуске. В списке контейнеров должны быть два экземпляра `app`.
