@@ -1,0 +1,89 @@
+services:
+  zookeeper:
+    image: docker.io/confluentinc/cp-zookeeper:7.9.0
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+    networks:
+      - kafka-network
+    volumes:
+      - zk-data:/var/lib/zookeeper/data
+      - zk-log:/var/lib/zookeeper/log
+
+  kafka1:
+    image: docker.io/confluentinc/cp-kafka:7.9.0
+    command: &start-kafka
+      - bash
+      - -ec
+      - |
+        IFS= read -r KAFKA_SSL_TRUSTSTORE_PASSWORD < /etc/kafka/secrets/store-password
+        export KAFKA_SSL_TRUSTSTORE_PASSWORD
+        # Pass the login module to Kafka only, leaving the ZooKeeper check without JAAS.
+        jaas=$$(sed '1d;$$d' /etc/kafka/secrets/kafka-server.jaas.conf | paste -sd ' ' -)
+        test -n "$$jaas"
+        export KAFKA_LISTENER_NAME_INTERNAL__SSL_PLAIN_SASL_JAAS_CONFIG="$$jaas"
+        export KAFKA_LISTENER_NAME_EXTERNAL__SSL_PLAIN_SASL_JAAS_CONFIG="$$jaas"
+        exec /etc/confluent/docker/run
+    env_file:
+      - ./config/broker.env
+      - ./config/kafka1.env
+    networks:
+      - kafka-network
+    depends_on:
+      - zookeeper
+    ports:
+      - "127.0.0.1:9092:29092"
+    volumes:
+      - ./certs/stores/kafka1.keystore.p12:/etc/kafka/secrets/kafka1.keystore.p12:ro
+      - ./certs/stores/kafka1.truststore.p12:/etc/kafka/secrets/kafka1.truststore.p12:ro
+      - ./certs/stores/store-password:/etc/kafka/secrets/store-password:ro
+      - ./certs/stores/kafka-server.jaas.conf:/etc/kafka/secrets/kafka-server.jaas.conf:ro
+      - kafka1-data:/var/lib/kafka/data
+      - ./scripts/init-topics.sh:/opt/lab6/init-topics.sh:ro
+
+  kafka2:
+    image: docker.io/confluentinc/cp-kafka:7.9.0
+    command: *start-kafka
+    env_file:
+      - ./config/broker.env
+      - ./config/kafka2.env
+    networks:
+      - kafka-network
+    depends_on:
+      - zookeeper
+    ports:
+      - "127.0.0.1:9093:29093"
+    volumes:
+      - ./certs/stores/kafka2.keystore.p12:/etc/kafka/secrets/kafka2.keystore.p12:ro
+      - ./certs/stores/kafka2.truststore.p12:/etc/kafka/secrets/kafka2.truststore.p12:ro
+      - ./certs/stores/store-password:/etc/kafka/secrets/store-password:ro
+      - ./certs/stores/kafka-server.jaas.conf:/etc/kafka/secrets/kafka-server.jaas.conf:ro
+      - kafka2-data:/var/lib/kafka/data
+
+  kafka3:
+    image: docker.io/confluentinc/cp-kafka:7.9.0
+    command: *start-kafka
+    env_file:
+      - ./config/broker.env
+      - ./config/kafka3.env
+    networks:
+      - kafka-network
+    depends_on:
+      - zookeeper
+    ports:
+      - "127.0.0.1:9094:29094"
+    volumes:
+      - ./certs/stores/kafka3.keystore.p12:/etc/kafka/secrets/kafka3.keystore.p12:ro
+      - ./certs/stores/kafka3.truststore.p12:/etc/kafka/secrets/kafka3.truststore.p12:ro
+      - ./certs/stores/store-password:/etc/kafka/secrets/store-password:ro
+      - ./certs/stores/kafka-server.jaas.conf:/etc/kafka/secrets/kafka-server.jaas.conf:ro
+      - kafka3-data:/var/lib/kafka/data
+
+networks:
+  kafka-network:
+
+volumes:
+  zk-data:
+  zk-log:
+  kafka1-data:
+  kafka2-data:
+  kafka3-data:
