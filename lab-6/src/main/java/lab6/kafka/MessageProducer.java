@@ -18,16 +18,22 @@ public final class MessageProducer {
             throw new IllegalArgumentException("Usage: MessageProducer <topic> <message>");
         }
 
-        Properties config = KafkaClientConfig.forUser("producer");
+        RecordMetadata metadata = send(KafkaClientConfig.forUser("producer"), args[0], args[1]);
+        System.out.printf("Sent to %s, partition %d, offset %d%n",
+                metadata.topic(), metadata.partition(), metadata.offset());
+    }
+
+    static RecordMetadata send(Properties config, String topic, String message)
+            throws ExecutionException, InterruptedException {
+        config.setProperty(ProducerConfig.ACKS_CONFIG, "all");
+        config.setProperty(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG, "true");
         config.setProperty(ProducerConfig.MAX_BLOCK_MS_CONFIG, "10000");
         config.setProperty(ProducerConfig.REQUEST_TIMEOUT_MS_CONFIG, "5000");
         config.setProperty(ProducerConfig.DELIVERY_TIMEOUT_MS_CONFIG, "15000");
 
         try (KafkaProducer<String, String> producer = new KafkaProducer<>(
                 config, new StringSerializer(), new StringSerializer())) {
-            RecordMetadata metadata = producer.send(new ProducerRecord<>(args[0], args[1])).get();
-            System.out.printf("Sent to %s, partition %d, offset %d%n",
-                    metadata.topic(), metadata.partition(), metadata.offset());
+            return producer.send(new ProducerRecord<>(topic, message)).get();
         }
     }
 }

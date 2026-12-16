@@ -21,16 +21,24 @@ ssl.truststore.password=$(cat "$secrets/store-password")
 EOF
 
 connection=(--bootstrap-server kafka1:9092 --command-config "$admin_config")
-for ((attempt = 1; attempt <= 10; attempt++)); do
-  if brokers=$(timeout 6s kafka-broker-api-versions "${connection[@]}" 2>&1) &&
-    [[ "$brokers" == *'(id: 1 '* && "$brokers" == *'(id: 2 '* && "$brokers" == *'(id: 3 '* ]]; then
-    break
-  fi
-  if ((attempt == 10)); then
-    printf 'All three Kafka brokers must be available. Last check:\n%s\n' "$brokers" >&2
-    exit 1
-  fi
-  sleep 2
+wait_for_broker() {
+  local id=$1 address=$2 attempt diagnostic
+  for ((attempt = 1; attempt <= 10; attempt++)); do
+    # DescribeLogDirs sends a request to the selected broker over its internal listener.
+    if diagnostic=$(timeout 6s kafka-log-dirs --bootstrap-server "$address" \
+      --command-config "$admin_config" --describe --broker-list "$id" 2>&1); then
+      return 0
+    fi
+    if ((attempt < 10)); then
+      sleep 2
+    fi
+  done
+  printf 'Kafka broker %s (%s) did not answer the readiness check:\n%s\n' "$id" "$address" "$diagnostic" >&2
+  return 1
+}
+
+for id in 1 2 3; do
+  wait_for_broker "$id" "kafka$id:$((9091 + id))"
 done
 
 for topic in topic-1 topic-2; do

@@ -10,10 +10,10 @@
 bash prepare-certs.sh
 docker compose config >/dev/null
 docker compose up -d
-docker compose exec -T kafka1 bash /opt/lab6/init-topics.sh
+docker compose exec -T --user appuser kafka1 bash /opt/lab6/init-topics.sh
 ```
 
-`prepare-certs.sh` вызывает `generate-certs.sh`, создаёт шесть хранилищ PKCS#12 и генерирует локальные пароли. Повторный запуск использует существующие хранилища и учётные записи. `init-topics.sh` ждёт доступности трёх брокеров, создаёт два топика с одной партицией и тремя репликами, добавляет ACL и выводит результат. Его можно запускать повторно.
+`prepare-certs.sh` вызывает `generate-certs.sh`, создаёт шесть хранилищ PKCS#12 и генерирует локальные пароли. Повторный запуск использует существующие хранилища и учётные записи. `init-topics.sh` проверяет успешный ответ каждого из трёх брокеров по его внутреннему адресу SASL_SSL, затем создаёт два топика с одной партицией и тремя репликами и добавляет ACL. Его можно запускать повторно.
 
 | Файл или каталог | Что содержит |
 |---|---|
@@ -23,7 +23,23 @@ docker compose exec -T kafka1 bash /opt/lab6/init-topics.sh
 | `certs/` | `ca.crt`, локальный ключ CA и три пары сертификат и ключ брокера |
 | `certs/stores/` | Keystore и truststore каждого брокера, пароль хранилищ и JAAS-файл с учётными записями |
 
-`certs/` создаётся локально и исключён из Git. На другом компьютере можно сгенерировать свой комплект командой `bash prepare-certs.sh`. Для запуска с тем же CA достаточно перенести `certs/ca.crt` и весь `certs/stores/`. Приватные ключи брокеров уже находятся внутри keystore, а `ca.key` нужен только для выпуска сертификатов. При переносе каталог `certs/` должен иметь права доступа `0700`.
+`certs/` создаётся локально и исключён из Git. На другом компьютере можно сгенерировать свой комплект командой `bash prepare-certs.sh`. Для запуска с тем же CA достаточно перенести `certs/ca.crt` и весь `certs/stores/`. Приватные ключи брокеров уже находятся внутри keystore, а `ca.key` нужен только для выпуска сертификатов.
+
+`prepare-certs.sh` устанавливает права `0700` для `certs/` и `certs/stores/`, а для приватных ключей и файлов в `certs/stores/` — `0600`. Повторный запуск применяет эти права к существующему комплекту. При запуске контейнер переносит примонтированные файлы в `tmpfs` с правами `0600` для `appuser` и запускает брокер от этого пользователя.
+
+## Интеграционная проверка ACL
+
+Для запуска из `lab-6` нужны свободные порты `9092`–`9094`. Сценарий собирает клиенты, запускает отдельный Compose-проект с пустыми томами, создаёт топики и ACL, выполняет проверку и удаляет контейнеры и тома этого проекта.
+
+```bash
+bash scripts/check-acls.sh
+```
+
+Для Podman запусти `COMPOSE_ENGINE=podman bash scripts/check-acls.sh`.
+
+Проверка подтверждает запись в оба топика и чтение из `topic-1` в группе `lab6-consumers`. Затем она проверяет `TopicAuthorizationException` при чтении `topic-2` в разрешённой группе и `GroupAuthorizationException` при чтении `topic-1` в группе `lab6-acl-check-denied`. При таймауте, ошибке TLS или SASL, недоступном брокере или неожиданном результате сценарий завершается с ненулевым кодом. [Операции ACL в Kafka 3.9](https://kafka.apache.org/39/security/authorization-and-acls/#authorization-primitives)
+
+На уже настроенном стенде саму проверку можно запустить командой `java -cp target/lab6-kafka-clients.jar lab6.kafka.AclCheck` после `mvn package`. Она берёт пароли из локального JAAS-файла и не сохраняет offsets. На время проверки останови другие консьюмеры в группе `lab6-consumers`, чтобы проверке досталась партиция с тестовым сообщением.
 
 ## Проверка Java-клиентами
 
@@ -36,7 +52,7 @@ docker compose exec -T kafka1 bash /opt/lab6/init-topics.sh
 mvn package
 ```
 
-Продюсер входит как `producer` и ждёт подтверждения записи от Kafka. При запуске в терминале Java запрашивает пароль без отображения. Используется значение `user_producer` из локального `certs/stores/kafka-server.jaas.conf`.
+Продюсер входит как `producer`. С `acks=all` лидер ждёт подтверждения от всех реплик в ISR, а `enable.idempotence=true` защищает от дублирования записи при повторных отправках клиента. При запуске в терминале Java запрашивает пароль без отображения. Используется значение `user_producer` из локального `certs/stores/kafka-server.jaas.conf`. [Настройки продюсера Kafka 3.9](https://kafka.apache.org/39/configuration/producer-configs/)
 
 ```bash
 java -cp target/lab6-kafka-clients.jar lab6.kafka.MessageProducer topic-1 'Сообщение для консьюмера'

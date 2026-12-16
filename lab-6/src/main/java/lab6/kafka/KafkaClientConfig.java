@@ -15,6 +15,10 @@ final class KafkaClientConfig {
     }
 
     static Properties forUser(String username) {
+        return forUser(username, readPassword(username));
+    }
+
+    static Properties forUser(String username, String password) {
         Path caCertificate = Path.of(System.getenv().getOrDefault("KAFKA_CA_CERT", "certs/ca.crt"));
         if (!Files.isRegularFile(caCertificate) || !Files.isReadable(caCertificate)) {
             throw new IllegalStateException("Cannot read CA certificate: " + caCertificate.toAbsolutePath());
@@ -30,11 +34,12 @@ final class KafkaClientConfig {
         config.setProperty(SaslConfigs.SASL_MECHANISM, "PLAIN");
         config.setProperty(SaslConfigs.SASL_JAAS_CONFIG,
                 "org.apache.kafka.common.security.plain.PlainLoginModule required "
-                        + "username=\"" + username + "\" password=\"" + jaasPassword(username) + "\";");
+                        + "username=\"" + username + "\" password=\""
+                        + password.replace("\\", "\\\\").replace("\"", "\\\"") + "\";");
         return config;
     }
 
-    private static String jaasPassword(String username) {
+    private static String readPassword(String username) {
         String password = System.getenv("KAFKA_SASL_PASSWORD");
         if (password == null) {
             Console console = System.console();
@@ -50,6 +55,6 @@ final class KafkaClientConfig {
         if (password == null || password.isEmpty()) {
             throw new IllegalArgumentException("Kafka password for " + username + " is required.");
         }
-        return password.replace("\\", "\\\\").replace("\"", "\\\"");
+        return password;
     }
 }

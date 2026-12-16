@@ -10,23 +10,42 @@ fi
 
 brokers=(kafka1 kafka2 kafka3)
 stores="$PWD/certs/stores"
+files=(store-password kafka-server.jaas.conf)
+for broker in "${brokers[@]}"; do
+  files+=("$broker.keystore.p12" "$broker.truststore.p12")
+done
+
+if [[ ! -d certs || -L certs ]]; then
+  printf 'Expected a local certs/ directory.\n' >&2
+  exit 1
+fi
+chmod 700 certs
+for key in certs/*.key; do
+  [[ -e "$key" || -L "$key" ]] || continue
+  if [[ ! -f "$key" || -L "$key" ]]; then
+    printf 'Expected a local private key at %s.\n' "$key" >&2
+    exit 1
+  fi
+  chmod 600 "$key"
+done
+
 if [[ -e "$stores" || -L "$stores" ]]; then
-  files=(store-password kafka-server.jaas.conf)
-  for broker in "${brokers[@]}"; do
-    files+=("$broker.keystore.p12" "$broker.truststore.p12")
-  done
+  if [[ ! -d "$stores" || -L "$stores" ]]; then
+    printf 'Expected a local certs/stores/ directory.\n' >&2
+    exit 1
+  fi
+  chmod 700 "$stores"
   for file in "${files[@]}"; do
-    if [[ ! -s "$stores/$file" || ! -r "$stores/$file" ]]; then
+    if [[ ! -f "$stores/$file" || -L "$stores/$file" || ! -s "$stores/$file" ]]; then
       printf 'Incomplete TLS setup: cannot read %s\n' "$stores/$file" >&2
       exit 1
     fi
+    chmod 600 "$stores/$file"
   done
   printf 'Using the existing TLS stores and SASL accounts in certs/stores/.\n'
   exit 0
 fi
 
-# The individual files must be readable by appuser when mounted in the containers.
-chmod 700 certs
 mkdir -- "$stores"
 trap 'rm -rf -- "$stores"' EXIT
 
@@ -60,6 +79,8 @@ KafkaServer {
 };
 EOF
 
-chmod 644 "$stores"/*
+for file in "${files[@]}"; do
+  chmod 600 "$stores/$file"
+done
 trap - EXIT
 printf 'Created six PKCS#12 stores and SASL credentials in certs/stores/.\n'
