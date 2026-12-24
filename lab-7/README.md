@@ -44,7 +44,8 @@
 
 1. Создана [Avro-схема](schema/topic-1-value.avsc) для значения сообщения в `topic-1`. Запись `lab7.kafka.LabMessage` содержит два строковых поля, `id` и `message`.
 2. После выдачи прав пользователю `lab-7-user` зарегистрировали схему запросом `POST /subjects/topic-1-value/versions`. Реестр вернул ID `1`.
-3. Проверили регистрацию GET-запросом. Реестр вернул субъект `topic-1-value` [Результат](Скриншот%20ответа%20вызова%20GET%20subjects.png)
+3. Запрос `GET /subjects` вернул `topic-1-value`. [Скриншот списка субъектов](Скриншот%20ответа%20вызова%20GET%20subjects.png)
+4. Запрос `GET /subjects/topic-1-value/versions` вернул `[1]`. [Скриншот списка версий](Скриншот%20ответа%20вызова%20GET%20subjects%20version.png.png)
 
 ### Вывод команды kafka-topics.sh --describe.
 
@@ -85,3 +86,69 @@ java -cp target/lab7-kafka-clients.jar lab7.kafka.MessageConsumer 0 2
 Каждый клиент запрашивает пароль пользователя `lab-7-user` без отображения ввода. При запуске без терминала передайте пароль через `KAFKA_SASL_PASSWORD`.
 
 Скриншот логов продюсера и консьюмера, показывающие успешную работу с облачным кластером -  [Результат](Логи%20продюсера%20и%20консьюмера.png)
+
+## Задание 2. Интеграция Kafka с внешними системами (Apache NiFi)
+
+Apache NiFi 1.21.0 запущен локально в Podman. Исходный файл [`messages.jsonl`](nifi_data/messages.jsonl) содержит две записи. NiFi прочитал файл и отправил каждую строку отдельным сообщением в топик `topic-nifi` кластера `kafka901` в Yandex Cloud.
+
+### Запуск и конфигурация
+
+- [Docker Compose](docker-compose.yaml) запускает контейнер `nifi` и монтирует `./nifi_data` в `/opt/nifi/nifi-current/data`. Интерфейс доступен по адресу `http://localhost:8080/nifi/`.
+- [Экспорт потока NiFi](nifi-flow.json) содержит процессоры, соединения и SSL-сервис. После импорта нужно заново задать пароль пользователя Kafka и пароль truststore, затем включить SSL-сервис.
+- [Truststore PKCS12](nifi_data/yandex-kafka-truststore.p12) содержит публичный CA Yandex. Для этого файла в NiFi используется пароль `changeit`. Пароль Kafka задаётся отдельно в настройках процессора.
+
+```text
+GetFile -- success --> PublishKafka_2_6 -- success --> LogAttribute
+                                       \- failure --> LogAttribute
+```
+
+| Компонент | Настройки |
+|---|---|
+| `GetFile` | `Input Directory = /opt/nifi/nifi-current/data/inbox`, `Keep Source File = false`. |
+| `PublishKafka_2_6` | Брокер `c-c9q98multm4emk1sndsb.mdb.yandexcloud.net:9091`, топик `topic-nifi`, `SASL_SSL`, `SCRAM-SHA-512`, пользователь `lab-7-user`. Разделитель сообщений — перевод строки. |
+| `StandardSSLContextService` | `Truststore Type = PKCS12`, путь `/opt/nifi/nifi-current/data/yandex-kafka-truststore.p12`. |
+| `LogAttribute` | Отдельный процессор на каждой ветке. Оба пишут на уровне `INFO` и завершают свой выход `success`. |
+
+Для повторного прогона из каталога `lab-7` запустите `podman compose up -d` и включите процессоры. Положите копию входного файла в `inbox`. После чтения NiFi удалит копию.
+
+```bash
+mkdir -p nifi_data/inbox
+cp nifi_data/messages.jsonl nifi_data/inbox/
+```
+
+### Результаты прогона
+
+[Скриншот работающего потока](evidence/nifi-flow.png) показывает, что `GetFile` передал один файл размером 127 байт. `PublishKafka_2_6` направил его в ветку `success`, а логгер ветки `failure` не получил ни одного файла.
+
+Контейнер `nifi` запущен из образа `apache/nifi:1.21.0`, порт `8080` проброшен на хост. [Скриншот вывода `podman ps`](evidence/podman-ps.png)
+
+В журнале `nifi-app.log` за 24 декабря 2026 года процессор `LogAttribute` на ветке `success` записал следующие атрибуты файла.
+
+```text
+Key: 'filename'
+	Value: 'messages.jsonl'
+Key: 'msg.count'
+	Value: '2'
+```
+
+Журнал доступен через `podman exec nifi tail -n 100 /opt/nifi/nifi-current/logs/nifi-app.log`.
+
+Проверка чтения из Kafka CLI 4.2.2. Для повторного запуска используется `--command-config`, который CLI предложил взамен устаревшего `--consumer.config`.
+
+```bash
+./kafka_2.13-4.2.2/bin/kafka-console-consumer.sh \
+  --bootstrap-server c-c9q98multm4emk1sndsb.mdb.yandexcloud.net:9091 \
+  --command-config client.properties \
+  --topic topic-nifi \
+  --from-beginning \
+  --max-messages 2 \
+  --timeout-ms 15000
+```
+
+Фактический вывод консюмера из проверочного прогона.
+
+```text
+{"id":"nifi-1","message":"Первая запись из NiFi"}
+{"id":"nifi-2","message":"Вторая запись из NiFi"}
+Processed a total of 2 messages
+```
