@@ -48,7 +48,7 @@
                 <directory>src/main/resources</directory>
             </resource>
             <resource>
-                <directory>schema</directory>
+                <directory>${project.basedir}/../schema</directory>
                 <targetPath>schema</targetPath>
                 <includes>
                     <include>topic-1-value.avsc</include>
