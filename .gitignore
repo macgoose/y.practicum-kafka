@@ -23,3 +23,10 @@ dependency-reduced-pom.xml
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+
+# Kafka
+kafka_2.13-4.2.2
+
+# NiFi runtime files
+/lab-7/nifi_data/failed/

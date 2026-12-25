@@ -1,0 +1,142 @@
+2026-12-24 18:19:57,849 INFO [NiFi Web Server-47] o.a.n.c.s.StandardProcessScheduler Starting LogAttribute[id=c0aed840-888e-382b-de74-56b11216f6ef]
+2026-12-24 18:19:57,849 INFO [NiFi Web Server-47] o.a.n.controller.StandardProcessorNode Starting LogAttribute[id=c0aed840-888e-382b-de74-56b11216f6ef]
+2026-12-24 18:19:57,849 INFO [NiFi Web Server-47] o.a.n.c.s.StandardProcessScheduler Starting PutFile[id=3c6fda3b-e9df-3b4d-7e78-9376c79a2c9b]
+2026-12-24 18:19:57,849 INFO [NiFi Web Server-47] o.a.n.controller.StandardProcessorNode Starting PutFile[id=3c6fda3b-e9df-3b4d-7e78-9376c79a2c9b]
+2026-12-24 18:19:57,849 INFO [NiFi Web Server-47] o.a.n.c.s.StandardProcessScheduler Starting PublishKafka_2_6[id=e20c92bf-fdeb-36ac-f28d-f64354fea906]
+2026-12-24 18:19:57,849 INFO [NiFi Web Server-47] o.a.n.controller.StandardProcessorNode Starting PublishKafka_2_6[id=e20c92bf-fdeb-36ac-f28d-f64354fea906]
+2026-12-24 18:19:57,849 INFO [NiFi Web Server-47] o.a.n.c.s.StandardProcessScheduler Starting GetFile[id=62816665-3eae-398a-de5b-6cf964368546]
+2026-12-24 18:19:57,849 INFO [NiFi Web Server-47] o.a.n.controller.StandardProcessorNode Starting GetFile[id=62816665-3eae-398a-de5b-6cf964368546]
+2026-12-24 18:19:57,850 INFO [Timer-Driven Process Thread-7] o.a.n.c.s.TimerDrivenSchedulingAgent Scheduled LogAttribute[id=c0aed840-888e-382b-de74-56b11216f6ef] to run with 1 threads
+2026-12-24 18:19:57,850 INFO [Timer-Driven Process Thread-6] o.a.n.c.s.TimerDrivenSchedulingAgent Scheduled GetFile[id=62816665-3eae-398a-de5b-6cf964368546] to run with 1 threads
+2026-12-24 18:19:57,850 INFO [Timer-Driven Process Thread-10] o.a.n.c.s.TimerDrivenSchedulingAgent Scheduled PublishKafka_2_6[id=e20c92bf-fdeb-36ac-f28d-f64354fea906] to run with 1 threads
+2026-12-24 18:19:57,850 INFO [Timer-Driven Process Thread-9] o.a.n.c.s.TimerDrivenSchedulingAgent Scheduled PutFile[id=3c6fda3b-e9df-3b4d-7e78-9376c79a2c9b] to run with 1 threads
+2026-12-24 18:19:57,916 INFO [Flow Service Tasks Thread-2] o.a.nifi.controller.StandardFlowService Saved flow controller org.apache.nifi.controller.FlowController@2b58b464 // Another save pending = false
+2026-12-24 18:20:02,863 INFO [Timer-Driven Process Thread-8] o.a.k.clients.producer.ProducerConfig ProducerConfig values: 
+	acks = -1
+	batch.size = 16384
+	bootstrap.servers = [c-c9q98multm4emk1sndsb.mdb.yandexcloud.net:9091]
+	buffer.memory = 33554432
+	client.dns.lookup = use_all_dns_ips
+	client.id = producer-8b237478-445e-4fb7-b411-5ebfd2637d14
+	compression.type = none
+	connections.max.idle.ms = 540000
+	delivery.timeout.ms = 120000
+	enable.idempotence = true
+	interceptor.classes = []
+	internal.auto.downgrade.txn.commit = false
+	key.serializer = class org.apache.kafka.common.serialization.ByteArraySerializer
+	linger.ms = 0
+	max.block.ms = 5000
+	max.in.flight.requests.per.connection = 5
+	max.request.size = 1048576
+	metadata.max.age.ms = 300000
+	metadata.max.idle.ms = 300000
+	metric.reporters = []
+	metrics.num.samples = 2
+	metrics.recording.level = INFO
+	metrics.sample.window.ms = 30000
+	partitioner.class = class org.apache.kafka.clients.producer.internals.DefaultPartitioner
+	receive.buffer.bytes = 32768
+	reconnect.backoff.max.ms = 1000
+	reconnect.backoff.ms = 50
+	request.timeout.ms = 30000
+	retries = 2147483647
+	retry.backoff.ms = 100
+	sasl.client.callback.handler.class = null
+	sasl.jaas.config = [hidden]
+	sasl.kerberos.kinit.cmd = /usr/bin/kinit
+	sasl.kerberos.min.time.before.relogin = 60000
+	sasl.kerberos.service.name = null
+	sasl.kerberos.ticket.renew.jitter = 0.05
+	sasl.kerberos.ticket.renew.window.factor = 0.8
+	sasl.login.callback.handler.class = null
+	sasl.login.class = null
+	sasl.login.refresh.buffer.seconds = 300
+	sasl.login.refresh.min.period.seconds = 60
+	sasl.login.refresh.window.factor = 0.8
+	sasl.login.refresh.window.jitter = 0.05
+	sasl.mechanism = SCRAM-SHA-512
+	security.protocol = SASL_SSL
+	security.providers = null
+	send.buffer.bytes = 131072
+	ssl.cipher.suites = null
+	ssl.enabled.protocols = [TLSv1.2, TLSv1.3]
+	ssl.endpoint.identification.algorithm = https
+	ssl.engine.factory.class = null
+	ssl.key.password = null
+	ssl.keymanager.algorithm = SunX509
+	ssl.keystore.location = null
+	ssl.keystore.password = null
+	ssl.keystore.type = JKS
+	ssl.protocol = TLSv1.3
+	ssl.provider = null
+	ssl.secure.random.implementation = null
+	ssl.trustmanager.algorithm = PKIX
+	ssl.truststore.location = /opt/nifi/nifi-current/data/yandex-kafka-truststore.p12
+	ssl.truststore.password = [hidden]
+	ssl.truststore.type = PKCS12
+	transaction.timeout.ms = 60000
+	transactional.id = 8b237478-445e-4fb7-b411-5ebfd2637d14
+	value.serializer = class org.apache.kafka.common.serialization.ByteArraySerializer
+
+2026-12-24 18:20:02,864 INFO [Timer-Driven Process Thread-8] o.a.kafka.clients.producer.KafkaProducer [Producer clientId=producer-8b237478-445e-4fb7-b411-5ebfd2637d14, transactionalId=8b237478-445e-4fb7-b411-5ebfd2637d14] Overriding the default enable.idempotence to true since transactional.id is specified.
+2026-12-24 18:20:02,868 INFO [Timer-Driven Process Thread-8] o.a.kafka.clients.producer.KafkaProducer [Producer clientId=producer-8b237478-445e-4fb7-b411-5ebfd2637d14, transactionalId=8b237478-445e-4fb7-b411-5ebfd2637d14] Instantiated a transactional producer.
+2026-12-24 18:20:02,881 INFO [Timer-Driven Process Thread-8] o.a.k.c.s.authenticator.AbstractLogin Successfully logged in.
+2026-12-24 18:20:02,890 INFO [Timer-Driven Process Thread-8] o.a.kafka.common.utils.AppInfoParser Kafka version: 2.6.3
+2026-12-24 18:20:02,890 INFO [Timer-Driven Process Thread-8] o.a.kafka.common.utils.AppInfoParser Kafka commitId: c24cbd3f5eeffa1e
+2026-12-24 18:20:02,890 INFO [Timer-Driven Process Thread-8] o.a.kafka.common.utils.AppInfoParser Kafka startTimeMs: 1798136402890
+2026-12-24 18:20:02,892 INFO [Timer-Driven Process Thread-8] o.a.k.c.p.internals.TransactionManager [Producer clientId=producer-8b237478-445e-4fb7-b411-5ebfd2637d14, transactionalId=8b237478-445e-4fb7-b411-5ebfd2637d14] Invoking InitProducerId for the first time in order to acquire a producer ID
+2026-12-24 18:20:03,731 INFO [kafka-producer-network-thread | producer-8b237478-445e-4fb7-b411-5ebfd2637d14] org.apache.kafka.clients.Metadata [Producer clientId=producer-8b237478-445e-4fb7-b411-5ebfd2637d14, transactionalId=8b237478-445e-4fb7-b411-5ebfd2637d14] Cluster ID: NVGOj679Qhav2cRxbR0-qw
+2026-12-24 18:20:03,732 INFO [kafka-producer-network-thread | producer-8b237478-445e-4fb7-b411-5ebfd2637d14] o.a.k.c.p.internals.TransactionManager [Producer clientId=producer-8b237478-445e-4fb7-b411-5ebfd2637d14, transactionalId=8b237478-445e-4fb7-b411-5ebfd2637d14] Discovered transaction coordinator rc1d-slph2khnq48fjv0n.mdb.yandexcloud.net:9091 (id: 1 rack: null)
+2026-12-24 18:20:04,578 INFO [kafka-producer-network-thread | producer-8b237478-445e-4fb7-b411-5ebfd2637d14] o.a.k.c.p.internals.TransactionManager [Producer clientId=producer-8b237478-445e-4fb7-b411-5ebfd2637d14, transactionalId=8b237478-445e-4fb7-b411-5ebfd2637d14] ProducerId set to 6 with epoch 0
+2026-12-24 18:20:04,991 INFO [Timer-Driven Process Thread-8] o.a.n.processors.standard.LogAttribute LogAttribute[id=c0aed840-888e-382b-de74-56b11216f6ef] logging for flow file StandardFlowFileRecord[uuid=f9a9f08e-7d94-4e68-afd7-7bcfe0072b8b,claim=StandardContentClaim [resourceClaim=StandardResourceClaim[id=1798136004583-1, container=default, section=1], offset=127, length=127],offset=0,name=messages-evidence-02f1a0e8.jsonl,size=127]
+--------------------------------------------------
+FlowFile Properties
+Key: 'entryDate'
+	Value: 'Thu Dec 24 18:20:02 UTC 2026'
+Key: 'lineageStartDate'
+	Value: 'Thu Dec 24 18:20:02 UTC 2026'
+Key: 'fileSize'
+	Value: '127'
+FlowFile Attribute Map Content
+Key: 'absolute.path'
+	Value: '/opt/nifi/nifi-current/data/inbox/'
+Key: 'file.creationTime'
+	Value: '2026-12-24T18:19:57+0000'
+Key: 'file.group'
+	Value: 'root'
+Key: 'file.lastAccessTime'
+	Value: '2026-12-24T18:19:57+0000'
+Key: 'file.lastModifiedTime'
+	Value: '2026-12-24T18:19:57+0000'
+Key: 'file.owner'
+	Value: 'root'
+Key: 'file.permissions'
+	Value: 'rw-r--r--'
+Key: 'filename'
+	Value: 'messages-evidence-02f1a0e8.jsonl'
+Key: 'msg.count'
+	Value: '2'
+Key: 'path'
+	Value: '/'
+Key: 'uuid'
+	Value: 'f9a9f08e-7d94-4e68-afd7-7bcfe0072b8b'
+--------------------------------------------------
+2026-12-24 18:20:05,713 INFO [NiFi Web Server-43] o.a.n.c.s.StandardProcessScheduler Stopping LogAttribute[id=c0aed840-888e-382b-de74-56b11216f6ef]
+2026-12-24 18:20:05,713 INFO [NiFi Web Server-43] o.a.n.controller.StandardProcessorNode Stopping processor: LogAttribute[id=c0aed840-888e-382b-de74-56b11216f6ef]
+2026-12-24 18:20:05,713 INFO [Timer-Driven Process Thread-1] o.a.n.c.s.TimerDrivenSchedulingAgent Stopped scheduling LogAttribute[id=c0aed840-888e-382b-de74-56b11216f6ef] to run
+2026-12-24 18:20:05,713 INFO [Timer-Driven Process Thread-1] o.a.n.controller.StandardProcessorNode LogAttribute[id=c0aed840-888e-382b-de74-56b11216f6ef] has completely stopped. Completing any associated Futures.
+2026-12-24 18:20:05,713 INFO [NiFi Web Server-43] o.a.n.c.s.StandardProcessScheduler Stopping PutFile[id=3c6fda3b-e9df-3b4d-7e78-9376c79a2c9b]
+2026-12-24 18:20:05,713 INFO [NiFi Web Server-43] o.a.n.controller.StandardProcessorNode Stopping processor: PutFile[id=3c6fda3b-e9df-3b4d-7e78-9376c79a2c9b]
+2026-12-24 18:20:05,713 INFO [Timer-Driven Process Thread-6] o.a.n.c.s.TimerDrivenSchedulingAgent Stopped scheduling PutFile[id=3c6fda3b-e9df-3b4d-7e78-9376c79a2c9b] to run
+2026-12-24 18:20:05,714 INFO [NiFi Web Server-43] o.a.n.c.s.StandardProcessScheduler Stopping PublishKafka_2_6[id=e20c92bf-fdeb-36ac-f28d-f64354fea906]
+2026-12-24 18:20:05,714 INFO [Timer-Driven Process Thread-6] o.a.n.controller.StandardProcessorNode PutFile[id=3c6fda3b-e9df-3b4d-7e78-9376c79a2c9b] has completely stopped. Completing any associated Futures.
+2026-12-24 18:20:05,714 INFO [NiFi Web Server-43] o.a.n.controller.StandardProcessorNode Stopping processor: PublishKafka_2_6[id=e20c92bf-fdeb-36ac-f28d-f64354fea906]
+2026-12-24 18:20:05,714 INFO [Timer-Driven Process Thread-6] o.a.n.c.s.TimerDrivenSchedulingAgent Stopped scheduling PublishKafka_2_6[id=e20c92bf-fdeb-36ac-f28d-f64354fea906] to run
+2026-12-24 18:20:05,714 INFO [NiFi Web Server-43] o.a.n.c.s.StandardProcessScheduler Stopping GetFile[id=62816665-3eae-398a-de5b-6cf964368546]
+2026-12-24 18:20:05,714 INFO [NiFi Web Server-43] o.a.n.controller.StandardProcessorNode Stopping processor: GetFile[id=62816665-3eae-398a-de5b-6cf964368546]
+2026-12-24 18:20:05,714 INFO [Timer-Driven Process Thread-9] o.a.n.c.s.TimerDrivenSchedulingAgent Stopped scheduling GetFile[id=62816665-3eae-398a-de5b-6cf964368546] to run
+2026-12-24 18:20:05,714 INFO [Timer-Driven Process Thread-6] o.a.kafka.clients.producer.KafkaProducer [Producer clientId=producer-8b237478-445e-4fb7-b411-5ebfd2637d14, transactionalId=8b237478-445e-4fb7-b411-5ebfd2637d14] Closing the Kafka producer with timeoutMillis = 5000 ms.
+2026-12-24 18:20:05,714 INFO [Timer-Driven Process Thread-9] o.a.n.controller.StandardProcessorNode GetFile[id=62816665-3eae-398a-de5b-6cf964368546] has completely stopped. Completing any associated Futures.
+2026-12-24 18:20:05,718 INFO [Timer-Driven Process Thread-6] o.a.n.controller.StandardProcessorNode PublishKafka_2_6[id=e20c92bf-fdeb-36ac-f28d-f64354fea906] has completely stopped. Completing any associated Futures.
+2026-12-24 18:20:05,922 INFO [Flow Service Tasks Thread-2] o.a.nifi.controller.StandardFlowService Saved flow controller org.apache.nifi.controller.FlowController@2b58b464 // Another save pending = false
